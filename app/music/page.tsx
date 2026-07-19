@@ -1,43 +1,65 @@
 import { ReleasePlate } from "@/components/ReleasePlate";
-import { YouTubePlaylist } from "@/components/YouTubePlaylist";
-import { publicCatalogue, publicRelease } from "@/data/catalog";
-
-const youtubePlaylistId = "OLAK5uy_lB91SFO2HjzXAJzTMeVojraEBvbHcpbng";
+import { canPurchase, publicCatalogue, publicRelease } from "@/data/catalog";
 
 export const metadata = { title: "Music", description: "Buy PdotO music and browse the official catalogue." };
 
 export default function MusicPage({ searchParams }: { searchParams: { format?: string; available?: string } }) {
-  const releases = publicCatalogue.filter((release) => {
-    const formatMatch = !searchParams.format || searchParams.format === "all" || release.format === searchParams.format;
-    const availableMatch = searchParams.available !== "true" || release.rightsState === "direct";
-    return formatMatch && availableMatch;
-  });
+  const releases = [...publicCatalogue]
+    .sort((first, second) => Number(second.year) - Number(first.year))
+    .filter((release) => {
+      const formatMatch = !searchParams.format || searchParams.format === "all" || release.format === searchParams.format;
+      const availableMatch = searchParams.available !== "true" || canPurchase(release);
+      return formatMatch && availableMatch;
+    });
 
   return (
-    <section className="px-4 py-14 md:px-8">
-      <div className="mx-auto max-w-7xl">
-        <p className="meta">Discography</p>
-        <h1 className="mt-4 font-serif text-6xl md:text-8xl">Music Catalogue</h1>
-        <p className="measure mt-5 text-stone">The official PdotO music store and release archive. Purchases are available only where rights are confirmed for direct sale.</p>
-        <div className="mt-10">
-          <YouTubePlaylist playlistId={youtubePlaylistId} />
+    <section className="editorial-section">
+      <div className="site-shell">
+        <div className="grid gap-10 border-b hairline pb-10 lg:grid-cols-[1fr_0.6fr] lg:items-end">
+          <div>
+            <p className="eyebrow">Discography / official record</p>
+            <h1 className="display-title mt-8 max-w-[8ch]">Music <em>Catalogue.</em></h1>
+          </div>
+          <p className="measure text-stone">The official PdotO music store and release archive. Direct purchases appear only where rights have been confirmed.</p>
         </div>
-        <form className="mt-10 flex flex-wrap gap-3">
-          <select name="format" defaultValue={searchParams.format || "all"} className="min-h-11 border border-deep bg-transparent px-3">
+        <form className="mt-14 flex flex-wrap items-center gap-3 border-y hairline py-4">
+          <span className="meta mr-3 text-stone">Filter the archive</span>
+          <select name="format" defaultValue={searchParams.format || "all"} className="min-h-11 border hairline bg-transparent px-3">
             <option value="all">All formats</option>
             <option value="single">Singles</option>
             <option value="ep">EPs</option>
             <option value="album">Albums</option>
             <option value="collaboration">Collaborations</option>
           </select>
-          <label className="meta flex min-h-11 items-center gap-2 border border-deep px-3">
+          <label className="meta flex min-h-11 items-center gap-2 border hairline px-3">
             <input type="checkbox" name="available" value="true" defaultChecked={searchParams.available === "true"} />
             Available for purchase
           </label>
-          <button className="meta min-h-11 border border-deep bg-deep px-4 text-offwhite">Filter</button>
+          <button className="meta min-h-11 bg-deep px-5 text-offwhite transition-colors hover:bg-charcoal">Apply filters</button>
         </form>
-        <div className="mt-12 grid gap-8">
-          {releases.map((release) => <ReleasePlate key={release.slug} release={publicRelease(release)} />)}
+        <div className="mt-14 grid">
+          {releases.map((release) => {
+            const availableForPurchase = canPurchase(release);
+
+            return (
+              <details key={release.slug} open={availableForPurchase} className="group border-t hairline">
+                <summary className="grid min-h-20 list-none grid-cols-[4rem_1fr_auto] items-center gap-4 py-4 [&::-webkit-details-marker]:hidden">
+                  <span className="font-serif text-3xl text-stone">{release.year}</span>
+                  <span>
+                    <span className="block font-serif text-3xl leading-none tracking-[-0.025em]">{release.title}</span>
+                    <span className="meta mt-2 block text-stone">
+                      {release.format} / {release.tracks.length} tracks / {availableForPurchase ? "Available for purchase" : "Not available for direct purchase"}
+                    </span>
+                  </span>
+                  <span className="relative h-5 w-5" aria-hidden="true">
+                    <span className="absolute left-0 top-1/2 h-px w-5 bg-current" />
+                    <span className="absolute left-1/2 top-0 h-5 w-px bg-current transition-transform group-open:rotate-90 group-open:opacity-0" />
+                  </span>
+                </summary>
+                <ReleasePlate release={publicRelease(release)} />
+              </details>
+            );
+          })}
         </div>
       </div>
     </section>

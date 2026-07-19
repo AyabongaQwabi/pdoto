@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { TextButton } from "@/components/Buttons";
 import { CoverArtwork } from "@/components/CoverArtwork";
 import { ReleaseTrackRows } from "@/components/ReleaseTrackRows";
-import { YouTubePlaylist } from "@/components/YouTubePlaylist";
 import { canCheckout, canPurchase, getRelease, publicRelease, visibleCatalogue, type Release } from "@/data/catalog";
 import { zar } from "@/lib/format";
 
@@ -74,25 +73,26 @@ export default function ReleasePage({ params }: { params: { slug: string } }) {
   const displayRelease = publicRelease(release);
 
   if (release.rightsState === "unavailable") {
-    return <section className="px-4 py-20 md:px-8"><div className="mx-auto max-w-4xl"><h1 className="font-serif text-6xl">Documented, currently unavailable.</h1><p className="mt-5 text-stone">This record is not listed for public catalogue browsing or purchase.</p></div></section>;
+    return <section className="editorial-section"><div className="site-shell"><h1 className="section-title">Documented, currently unavailable.</h1><p className="mt-5 text-stone">This record is not listed for public catalogue browsing or purchase.</p></div></section>;
   }
 
   return (
-    <section className="px-4 py-14 md:px-8">
+    <section className="editorial-section">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(releaseJsonLd(release)).replace(/</g, "\\u003c") }}
       />
-      <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-[0.95fr_1.05fr]">
-        <div>
-          <div className="relative aspect-[4/5] overflow-hidden border border-deep bg-charcoal">
+      <div className="site-shell grid gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <div className="relative aspect-[4/5] overflow-hidden bg-charcoal">
             <CoverArtwork release={displayRelease} sizes="(min-width: 768px) 45vw, 100vw" />
           </div>
-          <p className="meta mt-3 text-stone">Artwork / archive plate / {release.year}</p>
+          <p className="meta mt-3 border-t hairline pt-3 text-stone">Artwork / archive plate / {release.year}</p>
         </div>
         <div>
-          <h1 className="font-serif text-6xl md:text-8xl">{release.title}</h1>
-          <p className="meta mt-4">{release.format} / {release.year} / {release.rightsState.replace("-", " ")}</p>
+          <p className="eyebrow">{release.format} / archive record</p>
+          <h1 className="mt-8 font-serif text-[clamp(4.5rem,9vw,9rem)] leading-[0.78] tracking-[-0.055em]">{release.title}</h1>
+          <p className="meta mt-6 text-stone">{release.year} / {release.rightsState.replace("-", " ")}</p>
           <p className="measure mt-7 text-stone">{release.description}</p>
           {release.label ? <p className="mt-5">Label: {release.label}</p> : null}
           <ReleaseTrackRows release={displayRelease} purchasable={canPurchase(release)} />
@@ -100,28 +100,23 @@ export default function ReleasePage({ params }: { params: { slug: string } }) {
             {release.credits.map((credit) => <p key={credit}>{credit}</p>)}
             <p>{release.downloadFormat} / {canCheckout(release) ? "provided per track" : "streaming access"}</p>
           </div>
-          {release.youtubePlaylistId ? (
-            <div className="mt-10">
-              <YouTubePlaylist playlistId={release.youtubePlaylistId} title={`${release.title} by PdotO`} />
-            </div>
-          ) : null}
-          <div id="purchase" className="mt-10 border-t border-deep pt-8">
+          <div id="purchase" className="mt-10 border-t hairline pt-8">
             {canPurchase(release) ? (
               canCheckout(release) ? (
                 <form action="/api/checkout" method="post" className="grid gap-4">
                   <input type="hidden" name="releaseSlug" value={release.slug} />
                   <label className="grid gap-2">
                     <span className="meta">Email for receipt and download links</span>
-                    <input required name="email" type="email" className="min-h-12 border border-deep bg-transparent px-3" />
+                    <input required name="email" type="email" className="min-h-12 border-b border-deep bg-transparent px-0" />
                   </label>
                   <label className="grid gap-2">
                     <span className="meta">Item</span>
-                    <select name="trackTitle" className="min-h-12 border border-deep bg-transparent px-3">
+                    <select name="trackTitle" className="min-h-12 border-b border-deep bg-transparent px-0">
                       {release.projectPriceZAR && release.projectBlobKey ? <option value="project">Full project - {zar(release.projectPriceZAR)}</option> : null}
                       {release.tracks.filter((track) => track.fullTrackBlobKey).map((track) => <option key={track.title} value={track.title}>{track.title} - {zar(track.priceZAR)}</option>)}
                     </select>
                   </label>
-                  <button className="meta min-h-12 border border-deep bg-deep px-5 text-offwhite" type="submit">Continue to Yoco</button>
+                  <button className="meta min-h-12 bg-deep px-5 text-offwhite transition-colors hover:bg-charcoal" type="submit">Continue to Yoco →</button>
                 </form>
               ) : (
                 <TextButton href={release.externalUrl || "https://music.apple.com/us/artist/pdoto/640037749"}>Stream Release</TextButton>

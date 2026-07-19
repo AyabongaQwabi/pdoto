@@ -48,17 +48,16 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       {children}
       <audio ref={audioRef} onEnded={() => setPlaying(false)} />
       {current ? (
-        <aside className="fixed inset-x-0 bottom-0 z-50 border-t border-offwhite bg-deep text-offwhite">
-          <div className="mx-auto grid max-w-7xl gap-3 px-4 py-3 md:grid-cols-[1fr_auto_auto] md:items-center md:px-8">
-            <div>
-              <p className="meta text-silver">Preview Player</p>
-              <p className="font-serif text-xl">{current.title}</p>
-              <p className="text-sm text-silver">{current.releaseTitle}</p>
+        <aside aria-label="Music preview player" className="fixed inset-x-3 bottom-3 z-50 border border-offwhite/30 bg-deep text-offwhite shadow-2xl md:inset-x-6">
+          <div className="grid gap-4 px-4 py-4 sm:grid-cols-[1fr_auto] sm:items-center lg:grid-cols-[1fr_auto_1fr] lg:px-6">
+            <div className="min-w-0">
+              <p className="meta text-silver">Now previewing / {current.releaseTitle}</p>
+              <p className="mt-1 truncate font-serif text-2xl leading-none">{current.title}</p>
             </div>
-            <div className="flex items-center gap-2">
-              <button className="meta min-h-11 border border-offwhite px-3" onClick={() => move(-1)}>Prev</button>
+            <div className="flex items-center justify-center gap-1">
+              <button className="meta min-h-11 px-3 transition-colors hover:text-silver" onClick={() => move(-1)} aria-label="Previous track">← Prev</button>
               <button
-                className="meta min-h-11 border border-offwhite px-4"
+                className="meta min-h-12 min-w-24 border border-offwhite px-5 transition-colors hover:bg-offwhite hover:text-deep"
                 onClick={() => {
                   if (!audioRef.current) return;
                   if (playing) {
@@ -71,14 +70,16 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
               >
                 {playing ? "Pause" : "Play"}
               </button>
-              <button className="meta min-h-11 border border-offwhite px-3" onClick={() => move(1)}>Next</button>
+              <button className="meta min-h-11 px-3 transition-colors hover:text-silver" onClick={() => move(1)} aria-label="Next track">Next →</button>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="h-6 w-28 overflow-hidden border border-offwhite">
-                <div className="h-full w-full animate-pulse bg-[repeating-linear-gradient(90deg,#F5F4F0_0_1px,transparent_1px_7px)]" />
+            <div className="hidden items-center justify-end gap-3 lg:flex">
+              <div className="flex h-7 w-28 items-center justify-center gap-[3px] overflow-hidden border-x hairline-inverse" aria-hidden="true">
+                {[45, 75, 35, 90, 55, 65, 30, 80, 50, 70, 40, 85].map((height, index) => (
+                  <span key={index} className="w-px animate-pulse bg-offwhite" style={{ height: `${height}%`, animationDelay: `${index * 70}ms` }} />
+                ))}
               </div>
               <ActionButton onClick={() => (window.location.href = `/music/${current.releaseSlug}`)}>Buy</ActionButton>
-              <button className="meta min-h-11 border border-offwhite px-3" onClick={() => setCurrent(null)}>Close</button>
+              <button className="meta min-h-11 px-2 text-silver transition-colors hover:text-offwhite" onClick={() => setCurrent(null)} aria-label="Close music player">Close</button>
             </div>
           </div>
         </aside>

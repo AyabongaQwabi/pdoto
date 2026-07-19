@@ -5,17 +5,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        deep: "#0A0A0A",
-        soft: "#171716",
-        charcoal: "#2E2D2B",
-        stone: "#6B6966",
-        silver: "#A8A6A2",
-        offwhite: "#F5F4F0",
-        paper: "#FFFFFF"
+        deep: "#0B0B0A",
+        soft: "#181816",
+        charcoal: "#302F2C",
+        stone: "#6F6D67",
+        silver: "#B3B0A9",
+        offwhite: "#F1EFE8",
+        paper: "#F8F6EF"
       },
       fontFamily: {
-        serif: ["var(--font-playfair)", "Georgia", "serif"],
-        sans: ["var(--font-inter)", "Inter", "Arial", "sans-serif"]
+        serif: ["var(--font-display)", "Georgia", "serif"],
+        sans: ["var(--font-sans)", "Arial", "sans-serif"]
       }
     }
   },

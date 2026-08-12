@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   if (!order || order.status === "fulfilled") return NextResponse.json({ ok: true, idempotent: true });
 
   const release = catalogue.find((item) => item.slug === order.releaseSlug);
-  const siteUrl = process.env.SITE_URL || "http://localhost:3000";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || "http://localhost:3000";
   const purchasedTrack = release?.tracks.find((track) => track.title === order.trackTitle);
   const projectLink = release?.projectBlobKey || null;
   const links = release ? [purchasedTrack?.fullTrackBlobKey || projectLink || release.externalUrl || `/music/${release.slug}`].map((link) => link.startsWith("http") ? link : `${siteUrl}${link}`) : [];

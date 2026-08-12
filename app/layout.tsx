@@ -4,6 +4,7 @@ import "./globals.css";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { PlayerProvider } from "@/components/Player";
+import { SITE_URL, jsonLdScriptProps, musicGroupJsonLd, personJsonLd, webSiteJsonLd } from "@/lib/seo";
 
 const display = Cormorant_Garamond({
   subsets: ["latin"],
@@ -20,24 +21,79 @@ const sans = Manrope({
   display: "swap"
 });
 
+const title = "PdotO Official Website | South African Hip Hop Artist";
+const description =
+  "The official archive and music store for PdotO (Siphelele Mnyande) — South African rapper and songwriter from East London. Stream and buy albums, read the journal, and find tour dates.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "PdotO Official Website",
+    default: title,
     template: "%s | PdotO"
   },
-  description: "The official archive and music store for South African rapper and songwriter PdotO, born Siphelele Mnyande.",
+  description,
+  keywords: [
+    "PdotO",
+    "Siphelele Mnyande",
+    "South African hip hop",
+    "South African rapper",
+    "East London rapper",
+    "PdotO music",
+    "PdotO albums",
+    "SA hip hop artist",
+    "God bless the God Blessed Ent."
+  ],
+  authors: [{ name: "PdotO" }],
+  creator: "PdotO",
+  publisher: "PdotO",
+  alternates: {
+    canonical: "/"
+  },
   openGraph: {
-    title: "PdotO Official Website",
-    description: "Music beyond the moment.",
+    type: "website",
+    locale: "en_ZA",
+    url: SITE_URL,
+    siteName: "PdotO Official Website",
+    title,
+    description: "Music beyond the moment. The official archive and music store for South African rapper and songwriter PdotO.",
+    images: [
+      {
+        url: "/images/hero-portrait.jpg",
+        width: 1200,
+        height: 1500,
+        alt: "PdotO — South African rapper and songwriter"
+      }
+    ]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description: "Music beyond the moment. The official archive and music store for South African rapper and songwriter PdotO.",
     images: ["/images/hero-portrait.jpg"]
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1
+    }
   }
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const siteWideJsonLd = [webSiteJsonLd(), musicGroupJsonLd(), personJsonLd()];
+
   return (
     <html lang="en">
       <body className={`${display.variable} ${sans.variable}`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={jsonLdScriptProps(siteWideJsonLd)}
+        />
         <a href="#main-content" className="skip-link">Skip to content</a>
         <PlayerProvider>
           <Header />

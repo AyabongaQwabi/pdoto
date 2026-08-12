@@ -1,4 +1,11 @@
-export const metadata = { title: "Contact", description: "Contact PdotO for bookings, media, licensing and support." };
+import type { Metadata } from "next";
+import { absoluteUrl } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: "Contact — Bookings & Media Enquiries",
+  description: "Contact PdotO for performance bookings, media interviews, collaborations, licensing and music purchase support.",
+  alternates: { canonical: absoluteUrl("/contact") }
+};
 
 export default function ContactPage() {
   return (

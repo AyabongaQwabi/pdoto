@@ -1,13 +1,32 @@
+import type { Metadata } from "next";
 import { ArchivalImage } from "@/components/ArchivalImage";
 import { TextButton } from "@/components/Buttons";
 import { artist } from "@/data/artist";
 import { visibleCatalogue } from "@/data/catalog";
+import { ARTIST_MUSICGROUP_ID, absoluteUrl, breadcrumbJsonLd, jsonLdScriptProps, personJsonLd } from "@/lib/seo";
 
-export const metadata = { title: "About", description: "About South African hip hop artist PdotO." };
+export const metadata: Metadata = {
+  title: "About PdotO — Biography",
+  description:
+    "PdotO (Siphelele Mnyande) is a South African rapper and songwriter from East London, Eastern Cape, active since 2010. Read his biography, discography and career milestones.",
+  alternates: { canonical: absoluteUrl("/about") }
+};
+
+function aboutJsonLd() {
+  const person = {
+    "@context": "https://schema.org",
+    ...personJsonLd(),
+    description: `${artist.legalName}, known professionally as ${artist.stageName}, is a South African rapper and songwriter from ${artist.birthplace}, active since ${artist.yearsActive.split("-")[0]}.`,
+    memberOf: { "@id": ARTIST_MUSICGROUP_ID }
+  };
+
+  return [person, breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "About", path: "/about" }])];
+}
 
 export default function AboutPage() {
   return (
     <section className="editorial-section">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScriptProps(aboutJsonLd())} />
       <div className="site-shell">
         <p className="eyebrow">Biography / the person behind the record</p>
         <h1 className="mt-10 max-w-[12ch] font-serif text-[clamp(4.5rem,10vw,10rem)] leading-[0.8] tracking-[-0.055em]">

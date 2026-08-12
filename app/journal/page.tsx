@@ -1,14 +1,34 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArchivalImage } from "@/components/ArchivalImage";
 import { getMarkdownEntries } from "@/lib/markdown";
 import { formatDate } from "@/lib/format";
+import { absoluteUrl, breadcrumbJsonLd, jsonLdScriptProps } from "@/lib/seo";
 
-export const metadata = { title: "Journal", description: "PdotO transmissions, artist notes and reflections." };
+export const metadata: Metadata = {
+  title: "Journal — Artist Notes & Reflections",
+  description: "Read PdotO's journal — studio notes, reflections on faith and craft, and transmissions from the South African rapper and songwriter behind the records.",
+  alternates: { canonical: absoluteUrl("/journal") }
+};
+
+function journalIndexJsonLd() {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "PdotO Journal",
+      url: absoluteUrl("/journal"),
+      description: "Artist notes, studio reflections and transmissions from PdotO."
+    },
+    breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Journal", path: "/journal" }])
+  ];
+}
 
 export default function JournalPage() {
   const journalEntries = getMarkdownEntries("journal");
   return (
     <section className="editorial-section">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScriptProps(journalIndexJsonLd())} />
       <div className="site-shell">
         <div className="grid gap-10 border-b hairline pb-10 lg:grid-cols-[1fr_0.55fr] lg:items-end">
           <div>

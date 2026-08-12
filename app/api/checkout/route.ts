@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   if (!purchase) return NextResponse.json({ error: "Item is not available for purchase" }, { status: 400 });
 
   const checkoutId = `local_${crypto.randomUUID()}`;
-  const siteUrl = process.env.SITE_URL || new URL(request.url).origin;
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || new URL(request.url).origin;
   const order: Order = {
     checkoutId,
     email: parsed.data.email,

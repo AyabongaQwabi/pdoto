@@ -1,7 +1,28 @@
+import type { Metadata } from "next";
 import { ReleasePlate } from "@/components/ReleasePlate";
 import { canPurchase, publicCatalogue, publicRelease } from "@/data/catalog";
+import { ARTIST_MUSICGROUP_ID, absoluteUrl, breadcrumbJsonLd, jsonLdScriptProps } from "@/lib/seo";
 
-export const metadata = { title: "Music", description: "Buy PdotO music and browse the official catalogue." };
+export const metadata: Metadata = {
+  title: "Music Catalogue — Albums & Releases",
+  description:
+    "Stream and buy PdotO's full discography — nine studio albums including Take it As You May, Son of Nomsa and the SIPHELELE double album, plus collaborations and mixtapes.",
+  alternates: { canonical: absoluteUrl("/music") }
+};
+
+function musicIndexJsonLd() {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "PdotO Music Catalogue",
+      url: absoluteUrl("/music"),
+      about: { "@id": ARTIST_MUSICGROUP_ID },
+      description: "Full discography and official music store for PdotO."
+    },
+    breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Music", path: "/music" }])
+  ];
+}
 
 export default function MusicPage({ searchParams }: { searchParams: { format?: string; available?: string } }) {
   const releases = [...publicCatalogue]
@@ -14,6 +35,7 @@ export default function MusicPage({ searchParams }: { searchParams: { format?: s
 
   return (
     <section className="editorial-section">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScriptProps(musicIndexJsonLd())} />
       <div className="site-shell">
         <div className="grid gap-10 border-b hairline pb-10 lg:grid-cols-[1fr_0.6fr] lg:items-end">
           <div>

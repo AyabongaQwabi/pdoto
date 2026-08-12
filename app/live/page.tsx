@@ -1,8 +1,51 @@
-import { events } from "@/data/events";
+import type { Metadata } from "next";
+import { events, type EventItem } from "@/data/events";
 import { eventToICS } from "@/lib/ics";
 import { formatDate } from "@/lib/format";
+import { ARTIST_MUSICGROUP_ID, absoluteUrl, breadcrumbJsonLd, jsonLdScriptProps } from "@/lib/seo";
 
-export const metadata = { title: "Live", description: "PdotO performances and live dates." };
+export const metadata: Metadata = {
+  title: "Live — Tour Dates & Shows",
+  description: "See upcoming PdotO live performances, listening rooms and shows across South Africa, with dates, venues and ticket links.",
+  alternates: { canonical: absoluteUrl("/live") }
+};
+
+const eventStatusMap: Record<EventItem["status"], string> = {
+  announced: "https://schema.org/EventScheduled",
+  "sold-out": "https://schema.org/EventScheduled",
+  past: "https://schema.org/EventScheduled",
+  private: "https://schema.org/EventScheduled"
+};
+
+function eventJsonLd(eventList: EventItem[]) {
+  const events = eventList.map((event) => ({
+    "@type": "Event",
+    name: event.name,
+    startDate: event.time ? `${event.date}T${event.time}` : event.date,
+    eventStatus: eventStatusMap[event.status],
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: {
+      "@type": "Place",
+      name: event.venue,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: event.city,
+        addressCountry: event.country
+      }
+    },
+    image: event.poster ? absoluteUrl(event.poster) : undefined,
+    description: event.description,
+    performer: { "@id": ARTIST_MUSICGROUP_ID },
+    ...(event.ticketLink
+      ? { offers: { "@type": "Offer", url: event.ticketLink, availability: "https://schema.org/InStock" } }
+      : {})
+  }));
+
+  return [
+    ...events.map((event) => ({ "@context": "https://schema.org", ...event })),
+    breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Live", path: "/live" }])
+  ];
+}
 
 export default function LivePage() {
   const now = new Date();
@@ -11,6 +54,7 @@ export default function LivePage() {
 
   return (
     <section className="editorial-section">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScriptProps(eventJsonLd(upcoming))} />
       <div className="site-shell">
         <div className="grid gap-10 border-b hairline pb-10 md:grid-cols-[1fr_auto] md:items-end">
           <div>

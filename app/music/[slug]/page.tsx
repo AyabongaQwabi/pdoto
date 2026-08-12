@@ -1,64 +1,92 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TextButton } from "@/components/Buttons";
 import { CoverArtwork } from "@/components/CoverArtwork";
 import { ReleaseTrackRows } from "@/components/ReleaseTrackRows";
 import { canCheckout, canPurchase, getRelease, publicRelease, visibleCatalogue, type Release } from "@/data/catalog";
 import { zar } from "@/lib/format";
+import { ARTIST_MUSICGROUP_ID, absoluteUrl, breadcrumbJsonLd, jsonLdScriptProps } from "@/lib/seo";
 
 export function generateStaticParams() {
   return visibleCatalogue.map((release) => ({ slug: release.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }) {
+export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const release = getRelease(params.slug);
+  if (!release) return { title: "Release" };
+
+  const title = `${release.title} (${release.year})`;
+  const description = release.description;
+  const image = release.coverArt || "/images/hero-portrait.jpg";
+  const url = absoluteUrl(`/music/${release.slug}`);
+
   return {
-    title: release?.title || "Release",
-    description: release?.description,
+    title,
+    description,
+    alternates: { canonical: url },
     openGraph: {
-      images: release?.coverArt ? [release.coverArt] : ["/images/hero-portrait.jpg"]
+      type: "music.album",
+      url,
+      title: `${release.title} — PdotO`,
+      description,
+      images: [{ url: image, width: 1200, height: 1500, alt: `${release.title} cover art` }]
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${release.title} — PdotO`,
+      description,
+      images: [image]
     }
   };
 }
 
 function releaseJsonLd(release: Release) {
+  const url = absoluteUrl(`/music/${release.slug}`);
+  const image = release.coverArt ? absoluteUrl(release.coverArt) : absoluteUrl("/images/hero-portrait.jpg");
+
   const album = {
     "@context": "https://schema.org",
     "@type": "MusicAlbum",
+    "@id": `${url}#album`,
     name: release.title,
-    byArtist: {
-      "@type": "MusicGroup",
-      name: "PdotO"
-    },
+    url,
+    image,
+    byArtist: { "@id": ARTIST_MUSICGROUP_ID },
     datePublished: release.year,
     albumReleaseType: "AlbumRelease",
     recordLabel: release.label,
     numTracks: release.tracks.length,
+    genre: "Hip hop",
     track: release.tracks.map((track, index) => ({
       "@type": "MusicRecording",
       position: index + 1,
       name: track.title,
       duration: track.duration ? `PT${track.duration.split(":")[0]}M${track.duration.split(":")[1]}S` : undefined,
-      byArtist: {
-        "@type": "MusicGroup",
-        name: "PdotO"
-      }
+      byArtist: { "@id": ARTIST_MUSICGROUP_ID }
     }))
   };
 
-  if (!canPurchase(release)) return album;
+  const breadcrumbs = breadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Music", path: "/music" },
+    { name: release.title, path: `/music/${release.slug}` }
+  ]);
+
+  if (!canPurchase(release)) return [album, breadcrumbs];
 
   return [
     album,
+    breadcrumbs,
     {
       "@context": "https://schema.org",
       "@type": "Product",
       name: release.title,
-      brand: {
-        "@type": "MusicGroup",
-        name: "PdotO"
-      },
+      image,
+      url,
+      brand: { "@id": ARTIST_MUSICGROUP_ID },
       offers: {
         "@type": "Offer",
+        url,
         price: release.projectPriceZAR,
         priceCurrency: "ZAR",
         availability: canCheckout(release) ? "https://schema.org/InStock" : "https://schema.org/PreOrder"
@@ -80,7 +108,7 @@ export default function ReleasePage({ params }: { params: { slug: string } }) {
     <section className="editorial-section">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(releaseJsonLd(release)).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={jsonLdScriptProps(releaseJsonLd(release))}
       />
       <div className="site-shell grid gap-12 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20">
         <div className="lg:sticky lg:top-28 lg:self-start">

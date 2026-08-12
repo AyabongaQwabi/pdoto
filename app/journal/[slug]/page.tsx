@@ -1,10 +1,67 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArchivalImage } from "@/components/ArchivalImage";
 import { getMarkdownEntries, getMarkdownEntry } from "@/lib/markdown";
 import { formatDate } from "@/lib/format";
+import { ARTIST_PERSON_ID, absoluteUrl, breadcrumbJsonLd, jsonLdScriptProps } from "@/lib/seo";
 
 export function generateStaticParams() {
   return getMarkdownEntries("journal").map((entry) => ({ slug: entry.slug }));
+}
+
+export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
+  const entry = getMarkdownEntry("journal", params.slug);
+  if (!entry) return { title: "Journal" };
+
+  const url = absoluteUrl(`/journal/${entry.slug}`);
+  const image = absoluteUrl(entry.coverImage);
+
+  return {
+    title: entry.title,
+    description: entry.excerpt,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      url,
+      title: entry.title,
+      description: entry.excerpt,
+      publishedTime: entry.date,
+      authors: ["PdotO"],
+      images: [{ url: image, width: 1200, height: 800, alt: entry.title }]
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: entry.title,
+      description: entry.excerpt,
+      images: [image]
+    }
+  };
+}
+
+function journalJsonLd(entry: ReturnType<typeof getMarkdownEntry>) {
+  if (!entry) return [];
+  const url = absoluteUrl(`/journal/${entry.slug}`);
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: entry.title,
+      description: entry.excerpt,
+      url,
+      datePublished: entry.date,
+      dateModified: entry.date,
+      image: absoluteUrl(entry.coverImage),
+      articleSection: entry.category,
+      author: { "@id": ARTIST_PERSON_ID },
+      publisher: { "@id": ARTIST_PERSON_ID },
+      mainEntityOfPage: { "@type": "WebPage", "@id": url }
+    },
+    breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Journal", path: "/journal" },
+      { name: entry.title, path: `/journal/${entry.slug}` }
+    ])
+  ];
 }
 
 export default function JournalEntryPage({ params }: { params: { slug: string } }) {
@@ -12,6 +69,7 @@ export default function JournalEntryPage({ params }: { params: { slug: string } 
   if (!entry) notFound();
   return (
     <article className="editorial-section">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScriptProps(journalJsonLd(entry))} />
       <div className="site-shell">
         <div className="mx-auto max-w-5xl">
           <p className="eyebrow">{entry.category} / {formatDate(entry.date)} / 4 min read</p>

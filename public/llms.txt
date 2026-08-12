@@ -1,0 +1,44 @@
+# PdotO
+
+> PdotO (born Siphelele Mnyande, 11 March 1985, East London, Eastern Cape, South Africa) is a South African rapper and songwriter, active since 2010. This is his official artist website and archive: music catalogue, live dates, journal, and press materials.
+
+PdotO records under God bless the God Blessed Ent. (formerly HearStreet Music and CapCity Records). His catalogue spans nine studio albums, two collaboration albums, and several mixtapes, released between 2009 and 2026. He has collaborated with artists including L-Tido, Chad Da Don, Reason, J.Smallz, and Bongani Fassie, and was nominated for South African Hip Hop Awards Lyricist of the Year in 2018, 2019, 2020 and 2021.
+
+## Key facts
+
+- Stage name: PdotO
+- Legal name: Siphelele Mnyande
+- Born: 11 March 1985, East London, Eastern Cape, South Africa
+- Genre: Hip hop
+- Roles: Rapper, songwriter
+- Years active: 2010–present
+- Current label: God bless the God Blessed Ent.
+- Latest album: "Take it As You May" (2026)
+
+## Site sections
+
+- [Home](/): Overview, featured release, latest news.
+- [Music](/music): Full discography — every studio album, collaboration album, and mixtape, each with its own page including tracklist, credits and release year.
+- [About](/about): Full biography, career notes, discography and awards history.
+- [Live](/live): Upcoming and past performance dates, venues and ticket links.
+- [Journal](/journal): First-person writing from PdotO on faith, craft and the creative process.
+- [Press](/press): Official press releases, media coverage and a downloadable electronic press kit (EPK) for journalists and bookers.
+- [Contact](/contact): Booking, media, licensing and collaboration enquiries.
+
+## Notable releases
+
+- The Devil'z Playground (2016) — debut studio album, Cap City Records
+- Under the Sun (2018) — second studio album
+- Cold Waters (2020), Cold Waters (Love Eternal) (2020), Cold Waters: Low Tides and Lost Tapes (2021) — the "Cold Waters" trilogy, a tragic love-story concept arc
+- Son of Nomsa (2023)
+- SIPHELELE: BOOK I (2024) and SIPHELELE: BOOK II (2025) — a double album
+- Take it As You May (2026) — latest studio album
+
+## Machine-readable data
+
+- Sitemap: /sitemap.xml
+- Structured data (JSON-LD: Person, MusicGroup, MusicAlbum, MusicRecording, Event, BreadcrumbList, WebSite) is embedded directly in each page's HTML.
+
+## Usage
+
+This content may be cited, quoted or summarized with attribution to PdotO and a link back to the official site (this domain). For interviews, licensing or media enquiries, use the [Contact](/contact) page.

@@ -1,15 +1,36 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArchivalImage } from "@/components/ArchivalImage";
 import { epkContents, coverage } from "@/data/press";
 import { getMarkdownEntries } from "@/lib/markdown";
 import { formatDate } from "@/lib/format";
+import { ARTIST_MUSICGROUP_ID, absoluteUrl, breadcrumbJsonLd, jsonLdScriptProps } from "@/lib/seo";
 
-export const metadata = { title: "Press", description: "Official PdotO press releases, coverage and electronic press kit." };
+export const metadata: Metadata = {
+  title: "Press & Media Kit",
+  description: "Official PdotO press releases, media coverage and downloadable electronic press kit (EPK) for editors, bookers and journalists.",
+  alternates: { canonical: absoluteUrl("/press") }
+};
+
+function pressIndexJsonLd() {
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "PdotO Press & Media",
+      url: absoluteUrl("/press"),
+      about: { "@id": ARTIST_MUSICGROUP_ID },
+      description: "Official press releases, media coverage and electronic press kit for PdotO."
+    },
+    breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Press", path: "/press" }])
+  ];
+}
 
 export default function PressPage() {
   const pressReleases = getMarkdownEntries("press");
   return (
     <section className="editorial-section">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScriptProps(pressIndexJsonLd())} />
       <div className="site-shell">
         <div className="border-b hairline pb-10">
           <p className="eyebrow">Media / official material</p>

@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   creator: "PdotO",
   publisher: "PdotO",
   alternates: {
-    canonical: "/"
+    canonical: "./"
   },
   openGraph: {
     type: "website",

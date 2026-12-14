@@ -17,13 +17,13 @@ PdotO records under God bless the God Blessed Ent. (formerly HearStreet Music an
 
 ## Site sections
 
-- [Home](/): Overview, featured release, latest news.
-- [Music](/music): Full discography — every studio album, collaboration album, and mixtape, each with its own page including tracklist, credits and release year.
-- [About](/about): Full biography, career notes, discography and awards history.
-- [Live](/live): Upcoming and past performance dates, venues and ticket links.
-- [Journal](/journal): First-person writing from PdotO on faith, craft and the creative process.
-- [Press](/press): Official press releases, media coverage and a downloadable electronic press kit (EPK) for journalists and bookers.
-- [Contact](/contact): Booking, media, licensing and collaboration enquiries.
+- [Home](https://pdoto.umculo.app/): Overview, featured release, latest news.
+- [Music](https://pdoto.umculo.app/music): Full discography — every studio album, collaboration album, and mixtape, each with its own page including tracklist, credits and release year.
+- [About](https://pdoto.umculo.app/about): Full biography, career notes, discography and awards history.
+- [Live](https://pdoto.umculo.app/live): Upcoming and past performance dates, venues and ticket links.
+- [Journal](https://pdoto.umculo.app/journal): First-person writing from PdotO on faith, craft and the creative process.
+- [Press](https://pdoto.umculo.app/press): Official press releases, media coverage and a downloadable electronic press kit (EPK) for journalists and bookers.
+- [Contact](https://pdoto.umculo.app/contact): Booking, media, licensing and collaboration enquiries.
 
 ## Notable releases
 
@@ -41,4 +41,4 @@ PdotO records under God bless the God Blessed Ent. (formerly HearStreet Music an
 
 ## Usage
 
-This content may be cited, quoted or summarized with attribution to PdotO and a link back to the official site (this domain). For interviews, licensing or media enquiries, use the [Contact](/contact) page.
+This content may be cited, quoted or summarized with attribution to PdotO and a link back to the official site (this domain). For interviews, licensing or media enquiries, use the [Contact](https://pdoto.umculo.app/contact) page.

@@ -2,14 +2,14 @@
  * Central SEO helpers: canonical base URL, absolute URL builder, and shared
  * JSON-LD building blocks (Person/MusicGroup, Organization, WebSite).
  *
- * The production domain is provided via NEXT_PUBLIC_SITE_URL so it is never
- * hardcoded in source. Falls back to localhost for local development.
+ * NEXT_PUBLIC_SITE_URL overrides the domain. It falls back to the live domain,
+ * so a deploy without the variable never publishes localhost URLs.
  */
 
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL ||
   process.env.SITE_URL ||
-  "http://localhost:3000"
+  "https://pdoto.umculo.app"
 ).replace(/\/+$/, "");
 
 export function absoluteUrl(path: string = "/") {

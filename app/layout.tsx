@@ -1,3 +1,4 @@
+import Script from 'next/script'
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
@@ -102,6 +103,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Footer />
         </PlayerProvider>
         <Analytics />
+        <Script id="google-analytics" strategy="afterInteractive">{`
+          (function () {
+            if (location.hostname !== 'pdoto.umculo.app') return;
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+            gtag('js', new Date());
+            gtag('config', 'G-BC7YVC4X7L');
+
+            var script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://www.googletagmanager.com/gtag/js?id=G-BC7YVC4X7L';
+            document.head.appendChild(script);
+          })();
+        `}</Script>
       </body>
     </html>
   );

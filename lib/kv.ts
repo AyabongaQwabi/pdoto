@@ -10,11 +10,12 @@ export async function kvSet(key: string, value: StoredValue) {
     return;
   }
 
-  await fetch(`${url}/set/${encodeURIComponent(key)}`, {
+  const response = await fetch(`${url}/set/${encodeURIComponent(key)}`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     body: JSON.stringify(value)
   });
+  if (!response.ok) throw new Error(`Could not save ${key}`);
 }
 
 export async function kvGet<T extends StoredValue>(key: string): Promise<T | null> {
@@ -27,6 +28,7 @@ export async function kvGet<T extends StoredValue>(key: string): Promise<T | nul
     cache: "no-store"
   });
   if (!response.ok) return null;
-  const data = (await response.json()) as { result?: T };
-  return data.result || null;
+  // The REST API hands the stored JSON back as a string.
+  const data = (await response.json()) as { result?: string | null };
+  return data.result ? (JSON.parse(data.result) as T) : null;
 }

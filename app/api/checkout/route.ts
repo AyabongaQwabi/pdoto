@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { kvSet } from "@/lib/kv";
 import { resolvePurchase, type Order } from "@/lib/orders";
+import { YOCO_APP } from "@/lib/yoco";
 
 const schema = z.object({
   email: z.string().email(),
@@ -16,6 +17,12 @@ export async function POST(request: Request) {
 
   const purchase = resolvePurchase(parsed.data.releaseSlug, parsed.data.trackTitle);
   if (!purchase) return NextResponse.json({ error: "Item is not available for purchase" }, { status: 400 });
+
+  // Never take money in production that we could not record or confirm.
+  const { YOCO_SECRET_KEY, YOCO_WEBHOOK_SECRET, KV_REST_API_URL, KV_REST_API_TOKEN, NODE_ENV } = process.env;
+  if (NODE_ENV === "production" && !(YOCO_SECRET_KEY && YOCO_WEBHOOK_SECRET && KV_REST_API_URL && KV_REST_API_TOKEN)) {
+    return NextResponse.json({ error: "Purchases are not available right now" }, { status: 503 });
+  }
 
   const checkoutId = `local_${crypto.randomUUID()}`;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || new URL(request.url).origin;
@@ -40,9 +47,9 @@ export async function POST(request: Request) {
     body: JSON.stringify({
       amount: purchase.amount * 100,
       currency: "ZAR",
-      successUrl: `${siteUrl}/music/thank-you?checkoutId={checkoutId}`,
+      successUrl: `${siteUrl}/music/thank-you?checkoutId=${checkoutId}`,
       cancelUrl: `${siteUrl}/music/${parsed.data.releaseSlug}`,
-      metadata: { checkoutId, email: parsed.data.email, item: purchase.label }
+      metadata: { app: YOCO_APP, checkoutId, email: parsed.data.email, item: purchase.label }
     })
   });
   if (!response.ok) return NextResponse.json({ error: "Yoco checkout failed" }, { status: 502 });

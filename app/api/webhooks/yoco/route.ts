@@ -4,6 +4,7 @@ import { sendEmail } from "@/lib/email";
 import { kvGet, kvSet } from "@/lib/kv";
 import type { Order } from "@/lib/orders";
 import { verifyYocoWebhook, YOCO_APP } from "@/lib/yoco";
+import { notifyOwner } from "@/lib/whatsapp";
 
 type YocoEvent = {
   type?: string;
@@ -42,6 +43,11 @@ export async function POST(request: Request) {
     subject: "Your PdotO download links",
     html: `<div style="font-family:Arial,sans-serif"><h1 style="font-family:Georgia,serif">PdotO purchase fulfilled</h1><ul>${links.map((link) => `<li><a href="${link}">${link}</a></li>`).join("")}</ul></div>`
   });
+
+  await notifyOwner(
+    `PdotO: paid R${order.amountZAR} for ${order.trackTitle || order.releaseSlug}\n${order.email}`,
+    `pdoto:${checkoutId}`,
+  );
 
   return NextResponse.json({ ok: true });
 }
